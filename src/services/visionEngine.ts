@@ -46,6 +46,11 @@ export async function ensureVisionModelsLoaded(
 
   if (loadPromise) {
     await loadPromise;
+    // A concurrent detection-only request may have started the shared load
+    // without the recognition network. Re-check this caller's requirements.
+    if (required.some((name) => !loadedModelSet.has(name))) {
+      return ensureVisionModelsLoaded(options);
+    }
     onStateChange?.(currentLoadState);
     return currentLoadState;
   }
